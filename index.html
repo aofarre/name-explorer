@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌟 Name Explorer!</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #f093fb 100%);
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3rem;
+      color: white;
+      text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.9);
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    #nameInput {
+      padding: 14px 22px;
+      font-size: 1.3rem;
+      font-family: 'Nunito', sans-serif;
+      border: none;
+      border-radius: 50px;
+      width: 280px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      outline: none;
+      color: #333;
+    }
+
+    #nameInput:focus {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25), 0 0 0 3px rgba(255,255,255,0.5);
+    }
+
+    button {
+      padding: 14px 28px;
+      font-size: 1.2rem;
+      font-family: 'Fredoka One', cursive;
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,107,107,0.5); }
+    button:active { transform: translateY(0); }
+
+    #results {
+      display: none;
+      width: 100%;
+      max-width: 700px;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .name-banner {
+      background: white;
+      border-radius: 24px;
+      padding: 24px 30px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+
+    .name-banner h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.4rem;
+      color: #5c35d4;
+    }
+
+    .name-banner .meaning {
+      font-size: 1rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    .card .icon { font-size: 2.6rem; margin-bottom: 8px; }
+    .card .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #aaa;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .card .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #333;
+      line-height: 1.4;
+    }
+    .card .detail {
+      font-size: 0.85rem;
+      color: #777;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .card.famous   { border-top: 5px solid #ffa94d; }
+    .card.place    { border-top: 5px solid #69db7c; }
+    .card.popular  { border-top: 5px solid #74c0fc; }
+    .card.fun      { border-top: 5px solid #f783ac; }
+
+    .popularity-bar {
+      height: 12px;
+      background: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .popularity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #74c0fc, #4dabf7);
+      border-radius: 10px;
+      transition: width 1s ease;
+    }
+
+    .not-found {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      color: #666;
+      font-size: 1.1rem;
+    }
+    .not-found .big { font-size: 3rem; margin-bottom: 10px; }
+
+    footer {
+      margin-top: 40px;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🌟 Name Explorer!</h1>
+<p class="subtitle">Type your name and discover amazing things about it!</p>
+
+<div class="search-box">
+  <input id="nameInput" type="text" placeholder="Enter your name…" autocomplete="off" />
+  <button onclick="exploreName()">Explore! 🚀</button>
+</div>
+
+<div id="results"></div>
+
+<footer>Made with ❤️ by a dad and his son</footer>
+
+<script>
+// ── Name database ──────────────────────────────────────────────────────────────
+const nameData = {
+  // A
+  aaron:    { meaning:"Hebrew for 'mountain of strength'", famous:"Aaron Burr – America's 3rd Vice President", place:"Aaron, Ohio (a small, friendly town!)", popularity:72, rank:"Top 100", fun:"Aaron was also the name of Moses's brother in the Bible! 📖" },
+  abigail:  { meaning:"Hebrew for 'father's joy'", famous:"Abigail Adams – First Lady & wife of President John Adams", place:"Abigail, Kentucky", popularity:92, rank:"Top 10", fun:"Abigail was in the top 10 most popular baby names in the U.S.! 🇺🇸" },
+  adam:     { meaning:"Hebrew for 'earth' or 'man'", famous:"Adam Sandler – beloved comedian and movie star", place:"Adams, Massachusetts – a lovely mountain town", popularity:68, rank:"Top 100", fun:"Adam is one of the oldest names in recorded history! 🌍" },
+  alice:    { meaning:"Old German for 'noble'", famous:"Alice Walker – Pulitzer Prize-winning author", place:"Alice Springs, Australia – gateway to the Outback!", popularity:78, rank:"Top 75", fun:"Alice is the hero of 'Alice in Wonderland' – written in 1865! 🐇" },
+  amy:      { meaning:"Latin for 'beloved'", famous:"Amy Johnson – first woman to fly solo from England to Australia", place:"Amyville, New York", popularity:55, rank:"Top 200", fun:"Amy has been a popular name for over 500 years! 💛" },
+  anna:     { meaning:"Hebrew for 'grace'", famous:"Anna Pavlova – one of the greatest ballet dancers ever", place:"Anna, Illinois – nicknamed 'Little Egypt'", popularity:80, rank:"Top 50", fun:"The famous dessert pavlova was named after Anna Pavlova! 🍰" },
+  aria:     { meaning:"Italian for 'air' or 'song'", famous:"Aria Montgomery – beloved character from Pretty Little Liars", place:"Aria, Greece – a beautiful seaside village", popularity:88, rank:"Top 25", fun:"An aria is also a beautiful song in an opera! 🎶" },
+  audrey:   { meaning:"Old English for 'noble strength'", famous:"Audrey Hepburn – iconic actress and humanitarian", place:"Audrey, West Virginia", popularity:83, rank:"Top 40", fun:"Audrey Hepburn won an Oscar, Emmy, Grammy, AND Tony Award! 🏆" },
+  austin:   { meaning:"Latin form of 'Augustine' meaning 'great'", famous:"Austin Powers – funny movie character!", place:"Austin, Texas – the Live Music Capital of the World 🎸", popularity:70, rank:"Top 100", fun:"Austin, TX is home to South by Southwest (SXSW), the world's biggest music festival!" },
+  ava:      { meaning:"Latin for 'like a bird'", famous:"Ava Gardner – legendary Hollywood actress", place:"Ava, Missouri – the Turkey Capital of Missouri! 🦃", popularity:96, rank:"Top 5", fun:"Ava has been one of the most popular girl names for 20 years running! ✨" },
+  alex:     { meaning:"Greek for 'defender of the people'", famous:"Alexander the Great – conquered most of the known world by age 30! 🌍", place:"Alexandria, Egypt – home of the ancient Library of Alexandria 📚", popularity:76, rank:"Top 75", fun:"Alexander the Great was tutored by the famous philosopher Aristotle! 📖" },
+  anthony:  { meaning:"Latin for 'priceless one'", famous:"Anthony Joshua – boxing world heavyweight champion 🥊", place:"Anthony, Texas & New Mexico – it straddles TWO state borders at once!", popularity:74, rank:"Top 60", fun:"The name Anthony has been popular for over 2,000 years – since Ancient Rome! 🏛️" },
+  // B
+  ben:      { meaning:"Short form of Benjamin, Hebrew for 'son of the right hand'", famous:"Ben Franklin – inventor of bifocals and the lightning rod ⚡", place:"Ben Nevis, Scotland – the tallest mountain in the UK!", popularity:65, rank:"Top 150", fun:"Benjamin Franklin was on the $100 bill and never became president!" },
+  benjamin: { meaning:"Hebrew for 'son of the right hand'", famous:"Benjamin Franklin – inventor, scientist & Founding Father ⚡", place:"Benjamin, Utah – a charming small town", popularity:88, rank:"Top 10", fun:"Benjamin Franklin discovered electricity with a kite and a key! ⚡🪁" },
+  bill:     { meaning:"Short form of William, Old German for 'resolute protector'", famous:"Bill Nye the Science Guy – TV's most famous scientist! 🔬", place:"Bill, Wyoming – one of the tiniest towns in the USA", popularity:42, rank:"Classic", fun:"Bill Nye helped millions of kids fall in love with science! 🔬" },
+  bob:      { meaning:"Short form of Robert, Old German for 'bright fame'", famous:"Bob the Builder – 'Can we fix it? Yes we can!' 🔨", place:"Bob's Lake, Ontario, Canada", popularity:38, rank:"Classic", fun:"'Bob' is a palindrome – it reads the same forwards and backwards! 🔄" },
+  bobby:    { meaning:"Diminutive of Robert, Old German for 'bright fame'", famous:"Bobby Charlton – England's greatest ever footballer ⚽", place:"Bobby, Georgia – a tiny community in the American South", popularity:40, rank:"Classic", fun:"In Scotland a 'bobby' is also the nickname for a police officer! 🚔" },
+  bonnie:   { meaning:"Scottish for 'beautiful' and 'cheerful' ☀️", famous:"Bonnie Prince Charlie – the romantic Scottish folk hero of the 1745 uprising 🏴󠁧󠁢󠁳󠁣󠁴󠁿", place:"Bonnie Banks of Loch Lomond, Scotland – one of the most beautiful lakes in the world 🏔️", popularity:55, rank:"Classic", fun:"'The Bonnie Banks o' Loch Lomond' is one of Scotland's most beloved songs! 🎵" },
+  brian:    { meaning:"Irish/Celtic for 'high', 'noble', or 'strong' 💪", famous:"Brian Boru – the legendary High King who united all of Ireland in 1002! ⚔️", place:"Brian Head, Utah – the highest town in Utah at 9,700 feet above sea level! 🏔️", popularity:60, rank:"Classic", fun:"Brian Boru defeated the Vikings at the Battle of Clontarf in 1014 – an epic fight! ⚔️☘️" },
+  // C
+  caleb:    { meaning:"Hebrew for 'whole hearted'", famous:"Caleb McLaughlin – actor in Stranger Things", place:"Caleb, Michigan", popularity:72, rank:"Top 75", fun:"Caleb has been a popular name since the days of the Bible! 📖" },
+  cameron:  { meaning:"Scottish Gaelic for 'crooked nose' (a clan name!)", famous:"Cameron Diaz – Hollywood actress and author", place:"Cameron, Missouri – sits on a historic wagon trail", popularity:66, rank:"Top 100", fun:"The Cameron Clan is one of the most famous Scottish highland clans! 🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+  charlotte: { meaning:"French for 'free woman'", famous:"Princess Charlotte of Wales – daughter of Prince William!", place:"Charlotte, North Carolina – the largest city in NC 🏙️", popularity:95, rank:"Top 5", fun:"Charlotte, NC is nicknamed the 'Queen City'! 👑" },
+  chloe:    { meaning:"Greek for 'blooming'", famous:"Chloé Zhao – Oscar-winning film director", place:"Chloe, West Virginia", popularity:85, rank:"Top 30", fun:"In Greek mythology, Chloe was another name for the goddess of agriculture! 🌾" },
+  chris:    { meaning:"Short for Christopher, Greek for 'bearing Christ'", famous:"Chris Hadfield – Canadian astronaut who sang in space! 🎸🚀", place:"Christmas Island – an amazing place in the Indian Ocean! 🌴", popularity:62, rank:"Top 150", fun:"Chris Hadfield recorded a music video aboard the International Space Station!" },
+  claire:   { meaning:"Latin for 'clear' or 'bright'", famous:"Claire Foy – played Queen Elizabeth II on 'The Crown'", place:"Clare Island, Ireland – a magical island off the west coast", popularity:74, rank:"Top 75", fun:"Clara Barton, founder of the American Red Cross, was also a Claire! ❤️" },
+  callie:   { meaning:"Greek short form of Calliope, meaning 'beautiful voice' 🎵", famous:"Callie Torres – beloved doctor on Grey's Anatomy 🏥", place:"Callies, a wildflower that blooms across the Irish countryside 🌸", popularity:65, rank:"Top 150", fun:"Calliope was the Greek Muse of epic poetry – what a beautiful meaning! 📝" },
+  camden:   { meaning:"Old English for 'winding valley'", famous:"Camden Market, London – one of the world's most iconic street markets 🛍️", place:"Camden, London – a legendary market and live music district 🎸", popularity:68, rank:"Top 100", fun:"Camden Market in London has over 1,000 stalls and gets 100,000 visitors every weekend! 🌍" },
+  chip:     { meaning:"Short for Charles or Christopher, from Old German meaning 'free man'", famous:"Chip Gaines – TV star and renovation expert from Fixer Upper! 🔨", place:"Chip, as in a 'chip off the old block' – the best compliment ever! 🏗️", popularity:40, rank:"Classic", fun:"'A chip off the old block' means someone just like their parent – the greatest compliment! 👨‍👦" },
+  christine: { meaning:"Greek for 'follower of Christ' or 'anointed one'", famous:"Christine Lagarde – President of the European Central Bank 💰", place:"Christine, Texas – a tiny friendly town in Atascosa County", popularity:52, rank:"Classic", fun:"Christine has been a popular name in Europe and America since the Middle Ages! 📜" },
+  cindy:    { meaning:"Short for Cynthia, Greek for 'moon goddess' 🌙", famous:"Cindy Crawford – one of the most iconic supermodels of all time 👑", place:"Cindy Lake – a beautiful freshwater lake in the Sierra Nevada mountains 🏔️", popularity:52, rank:"Classic", fun:"Cindy Crawford's famous mole inspired a whole generation of beauty trends! 💄" },
+  colin:    { meaning:"Irish/Scottish form of Nicholas, meaning 'victory of the people' 🏆", famous:"Colin Farrell – charming Irish actor and Hollywood star ☘️", place:"Colin's Croft, Barbados – birthplace of legendary West Indian cricketer Colin Croft 🏏", popularity:60, rank:"Classic", fun:"Colin Farrell is from Castleknock in Dublin and is one of Ireland's biggest movie stars! 🎬" },
+  conor:    { meaning:"Irish for 'lover of hounds' or 'wolf lover' 🐺", famous:"Conor McGregor – UFC double champion from Dublin, Ireland! 🥊☘️", place:"Conor Pass, County Kerry – one of the most dramatic mountain passes in the world! 🏔️", popularity:65, rank:"Top 150", fun:"Conor Pass in Kerry is so steep and narrow that only one car can fit through at a time! 🚗" },
+  // D
+  daniel:   { meaning:"Hebrew for 'God is my judge'", famous:"Daniel Radcliffe – the one and only Harry Potter! ⚡🧙", place:"Daniel, Utah – a peaceful mountain valley town", popularity:82, rank:"Top 20", fun:"Daniel Radcliffe memorized the periodic table for fun – he's that smart! 🔬" },
+  david:    { meaning:"Hebrew for 'beloved'", famous:"David Attenborough – the world's most famous nature documentary narrator", place:"David, Panama – a vibrant city in Central America", popularity:80, rank:"Top 25", fun:"Five Kings of Scotland were named David – it's royally popular! 👑" },
+  dylan:    { meaning:"Welsh for 'son of the sea'", famous:"Bob Dylan – legendary singer-songwriter & Nobel Prize winner 🎵", place:"Dylan, Wales – a beautiful coastal area", popularity:74, rank:"Top 50", fun:"Bob Dylan won the Nobel Prize in Literature in 2016 – the first musician ever! 🎶" },
+  declan:   { meaning:"Irish for 'man of prayer' or 'full of goodness' 🙏", famous:"Saint Declan of Ardmore – one of Ireland's oldest and most beloved saints ⛪", place:"Ardmore, County Waterford – home of Saint Declan's ancient monastery and holy well 🌊", popularity:60, rank:"Classic Irish", fun:"Saint Declan is said to have brought Christianity to Ireland even before Saint Patrick! ☘️" },
+  deirdre:  { meaning:"Irish, possibly 'sorrowful' or 'the raging one' – a name full of spirit!", famous:"Deirdre of the Sorrows – the most famous heroine of ancient Irish mythology 📜", place:"Glenariff, County Antrim – the beautiful glen where Deirdre's legend lives on 🌿", popularity:35, rank:"Classic Irish", fun:"Deirdre is one of the oldest Irish names, told in stories over 2,000 years old! ☘️" },
+  denis:    { meaning:"French/Irish form of Dionysus, Greek god of celebration 🎉", famous:"Denis Law – Scotland's greatest ever goal scorer ⚽", place:"Saint-Denis, Paris – where French kings and queens are buried in a stunning basilica 👑", popularity:45, rank:"Classic", fun:"The Basilica of Saint-Denis in Paris holds the tombs of almost every French king for 1,200 years! 👑" },
+  dinny:    { meaning:"Beloved Irish pet form of Denis, meaning 'follower of Dionysus' 🎉", famous:"Dinny – a beloved Irish nickname, warm, funny, and full of character! ☘️", place:"Dinny, a name heard in the townlands and boreens of rural Ireland ☘️", popularity:30, rank:"Beloved Irish Classic", fun:"In Ireland, a 'Dinny' is always someone with a great sense of humor and a huge heart! 😄" },
+  donal:    { meaning:"Irish form of Donald, meaning 'ruler of the world' 🌍", famous:"Donal Óg Cusack – legendary Cork hurling goalkeeper, one of the greatest ever! 🏑", place:"Carraig Dhónaill (Donal's Rock) – a beautiful landmark on the Wild Atlantic Way ☘️", popularity:38, rank:"Classic Irish", fun:"Donal is one of the oldest Irish names, borne by ancient kings of Ireland! 👑" },
+  // E
+  elena:    { meaning:"Greek form of Helen, meaning 'bright' or 'shining light'", famous:"Elena Delle Donne – WNBA superstar basketball player", place:"Elena, New Mexico", popularity:80, rank:"Top 50", fun:"The name Elena is popular on every continent! 🌍" },
+  eli:      { meaning:"Hebrew for 'my God' or 'ascended'", famous:"Eli Manning – two-time Super Bowl champion quarterback 🏈", place:"Elim, Alaska – a remote village on the Bering Sea coast", popularity:78, rank:"Top 50", fun:"Eli Whitney invented the cotton gin and helped create modern manufacturing! ⚙️" },
+  elijah:   { meaning:"Hebrew for 'my God is Yahweh'", famous:"Elijah Wood – played Frodo Baggins in The Lord of the Rings!", place:"Elijah, North Carolina – tucked in the Blue Ridge Mountains", popularity:91, rank:"Top 5", fun:"Elijah Wood was just 9 years old when he started his acting career! 🎬" },
+  ella:     { meaning:"Old German for 'all' or 'completely'", famous:"Ella Fitzgerald – the First Lady of Song 🎤", place:"Ella, Sri Lanka – famous for stunning tea plantations and waterfalls 🌿", popularity:92, rank:"Top 10", fun:"Ella Fitzgerald won 13 Grammy Awards and could sing in many languages! 🎶" },
+  ellie:    { meaning:"Short for Eleanor or Ellen, meaning 'bright shining one'", famous:"Ellie Goulding – Grammy-nominated pop singer", place:"Ellie, an elephant in Zimbabwe's conservation parks 🐘", popularity:85, rank:"Top 25", fun:"Ellie is also a popular name for elephants in zoos around the world! 🐘" },
+  elliott:  { meaning:"Hebrew/Greek origin meaning 'the Lord is my God'", famous:"Elliott Smith – celebrated singer-songwriter", place:"Elliott Bay, Seattle – where the famous Pike Place Market sits! 🐟", popularity:68, rank:"Top 100", fun:"Elliott is also the name of the boy in the movie E.T.! 👽" },
+  ellis:    { meaning:"Welsh form of Elijah, meaning 'benevolent'", famous:"Ellis Island – where 12 million immigrants first arrived in America 🗽", place:"Ellis Island, New York Harbor – gateway to America!", popularity:70, rank:"Top 100", fun:"Ellis Island processed so many people that 40% of Americans can trace an ancestor through it! 🇺🇸" },
+  emily:    { meaning:"Latin for 'rival' or 'eager'", famous:"Emily Dickinson – one of America's greatest poets", place:"Emily, Minnesota – a beautiful lakeside town", popularity:86, rank:"Top 20", fun:"Emily Dickinson wrote nearly 1,800 poems but only 10 were published while she was alive! 📝" },
+  emma:     { meaning:"Old German for 'whole' or 'universal'", famous:"Emma Watson – Hermione Granger in Harry Potter! 📚✨", place:"Emma Lake, Saskatchewan, Canada – crystal clear waters", popularity:97, rank:"Top 3", fun:"Emma has been the #1 most popular girl name in the U.S. multiple years in a row! 🥇" },
+  ethan:    { meaning:"Hebrew for 'strong' or 'firm'", famous:"Ethan Allen – Revolutionary War hero and furniture king! 🪑", place:"Ethan, South Dakota – a cozy prairie town", popularity:86, rank:"Top 15", fun:"Ethan Allen captured Fort Ticonderoga in 1775 without firing a single shot! 💪" },
+  evan:     { meaning:"Welsh form of John, meaning 'God is gracious'", famous:"Evan Peters – actor in American Horror Story", place:"Evans, Colorado – sits near the Rocky Mountains 🏔️", popularity:72, rank:"Top 75", fun:"Evan Rachel Wood and Evan Peters helped make Evan a Hollywood staple! 🎬" },
+  // F
+  finn:     { meaning:"Irish for 'fair' or 'white'", famous:"Finn Wolfhard – starred as Mike in Stranger Things!", place:"Finn, a legendary Irish giant – the Giant's Causeway in Ireland is his! 🪨", popularity:76, rank:"Top 75", fun:"In Irish legend, Finn McCool was a giant who built stepping stones to Scotland! 🌊" },
+  florence: { meaning:"Latin for 'flourishing' or 'prosperous'", famous:"Florence Nightingale – founder of modern nursing 💉", place:"Florence, Italy – one of the most beautiful cities in the world 🎨", popularity:72, rank:"Top 75", fun:"Florence Nightingale was named after the city of Florence, Italy, where she was born! 🌷" },
+  // G
+  gabriel:  { meaning:"Hebrew for 'God is my strength'", famous:"Gabriel García Márquez – Nobel Prize-winning novelist", place:"San Gabriel, California – in the San Gabriel Valley", popularity:78, rank:"Top 40", fun:"Gabriel is the name of an archangel in three major world religions! 👼" },
+  grace:    { meaning:"Latin for 'grace' or 'goodness'", famous:"Grace Hopper – pioneering computer scientist who coined 'debugging' 🐛💻", place:"Grace, Idaho – a peaceful mountain town", popularity:84, rank:"Top 25", fun:"Grace Hopper found an actual bug (a moth!) inside a computer in 1947 – that's where 'debugging' comes from! 🐛" },
+  giovanni: { meaning:"Italian form of John, meaning 'God is gracious' 🙏", famous:"Giovanni Lorenzo Bernini – the greatest sculptor of the Baroque era 🗿", place:"San Giovanni in Laterano, Rome – the oldest cathedral in the entire world! ⛪", popularity:65, rank:"Top 150", fun:"Bernini carved his famous statue of David when he was only 25 years old – a prodigy! 🗿" },
+  // H
+  hannah:   { meaning:"Hebrew for 'grace' or 'favor'", famous:"Hannah Gadsby – award-winning comedian", place:"Hannah, Alberta, Canada – the 'Pancake Capital' of Alberta! 🥞", popularity:78, rank:"Top 50", fun:"Hannah is a palindrome – it reads the same forwards AND backwards! 🔄" },
+  harper:   { meaning:"Old English for 'harp player'", famous:"Harper Lee – author of 'To Kill a Mockingbird' 📚", place:"Harper, Kansas – a charming small prairie town", popularity:88, rank:"Top 15", fun:"Harper Lee won the Pulitzer Prize but only wrote one novel in her lifetime! 📖" },
+  henry:    { meaning:"Old German for 'ruler of the home'", famous:"Henry Ford – invented the Model T and the assembly line 🚗", place:"Henry, Illinois – sits alongside the Illinois River", popularity:83, rank:"Top 15", fun:"Henry Ford paid his workers $5 a day when others paid $2 – revolutionary for 1914! 💰" },
+  hailey:   { meaning:"Old English for 'hay meadow'", famous:"Hailey Bieber – supermodel, entrepreneur, and skincare pioneer 💄", place:"Hailey, Idaho – the gateway town to the famous Sun Valley ski resort! ⛷️", popularity:78, rank:"Top 50", fun:"Hailey, Idaho is also the birthplace of the famous American poet Ezra Pound! 📝" },
+  // I
+  ian:      { meaning:"Scottish form of John, meaning 'God is gracious'", famous:"Ian Fleming – creator of James Bond, Secret Agent 007 🕵️", place:"Ian, a beautiful lake region in Scotland", popularity:64, rank:"Top 150", fun:"Ian Fleming named James Bond after a bird-watching book author! 🐦" },
+  isla:     { meaning:"Scottish for 'island'", famous:"Isla Fisher – Australian actress and comedian", place:"Isla Mujeres, Mexico – the 'Island of Women' 🌊", popularity:84, rank:"Top 30", fun:"Isla is a top-10 name in Scotland, its country of origin! 🏴󠁧󠁢󠁳󠁣󠁴󠁿" },
+  izzy:     { meaning:"Short for Isabelle or Isabella, Hebrew for 'pledged to God'", famous:"Izzy Stradlin – co-founder and lead guitarist of Guns N' Roses 🎸", place:"Izzy's Beach – a beautiful cove known for its crystal-clear waters 🌊", popularity:68, rank:"Top 100", fun:"Izzy is also a nickname for Elizabeth, Isabella, Isidore, and Isadora – so many choices! 🎶" },
+  // J
+  jack:     { meaning:"Medieval English diminutive of John, meaning 'God is gracious'", famous:"Jack Black – rock star comedian and actor 🎸", place:"Jacksonville, Florida – the largest city by area in the contiguous USA!", popularity:84, rank:"Top 25", fun:"'Jack' appears in more nursery rhymes than any other name – Jack and Jill, Jack Sprat, Cracker Jack! 🎵" },
+  jackson:  { meaning:"English for 'son of Jack'", famous:"Jackson Pollock – famous painter known for drip paintings 🎨", place:"Jackson Hole, Wyoming – one of the most beautiful valleys in the USA! 🏔️", popularity:88, rank:"Top 5", fun:"Jackson Hole is surrounded by Grand Teton National Park – moose and bison roam freely! 🦌" },
+  jacob:    { meaning:"Hebrew for 'supplanter' or 'holder of the heel'", famous:"Jacob Tremblay – acclaimed child actor from 'Wonder'", place:"Jacob Lake, Arizona – a pine-forested gateway to the Grand Canyon!", popularity:80, rank:"Top 25", fun:"Jacob was the #1 boys name in the U.S. for 14 years in a row! 🥇" },
+  james:    { meaning:"Hebrew origin, meaning 'supplanter'", famous:"James Webb – NASA engineer behind the James Webb Space Telescope 🔭", place:"Jamestown, Virginia – the first permanent English settlement in America (1607!)", popularity:86, rank:"Top 10", fun:"James is one of the most popular names in US Presidential history – 6 presidents were named James!" },
+  jane:     { meaning:"Medieval English form of John, meaning 'God is gracious'", famous:"Jane Goodall – world-famous chimpanzee researcher 🐒", place:"Jane Lew, West Virginia – a sweet little mountain town", popularity:60, rank:"Top 150", fun:"Jane Goodall went to Africa with almost no scientific training and changed how we understand chimps forever! 🐒" },
+  jasmine:  { meaning:"Persian for the jasmine flower 🌸", famous:"Jasmine Tookes – supermodel and Victoria's Secret Angel", place:"Jasmine, a fragrant plant that grows in warm gardens worldwide 🌸", popularity:72, rank:"Top 75", fun:"The jasmine flower is the national symbol of Pakistan and the Philippines! 🌸" },
+  jason:    { meaning:"Greek for 'healer'", famous:"Jason Momoa – played Aquaman in the DC Universe! 🌊", place:"Jason, North Carolina – a peaceful countryside community", popularity:65, rank:"Top 100", fun:"Jason Momoa grew up in Iowa – a long way from the ocean! 🌊" },
+  jennifer: { meaning:"Cornish/Welsh form of Guinevere, meaning 'white wave' 🌊", famous:"Jennifer Lopez – singer, dancer, actress, and business mogul 💃", place:"Jennifer Lake, Wyoming – a stunning mirror lake in the Tetons 🏔️", popularity:72, rank:"Classic", fun:"Jennifer was the #1 most popular girls name in the USA every year from 1970 to 1984! 🥇" },
+  jenny:    { meaning:"Short for Jennifer or Jane, meaning 'white wave' or 'God is gracious'", famous:"Jenny Lind – 'The Swedish Nightingale', the most famous singer of the 1800s 🎤", place:"Jenny Lake, Grand Teton National Park – one of the most photographed lakes in America 🏔️", popularity:58, rank:"Classic", fun:"Jenny Lind's 1850 American tour was the very first pop music world tour – organised by P.T. Barnum! 🎪" },
+  john:     { meaning:"Hebrew for 'God is gracious'", famous:"John F. Kennedy – the 35th President of the United States 🇺🇸", place:"Johnstown, Pennsylvania – a historic city known for incredible determination after a devastating flood", popularity:78, rank:"Classic #1", fun:"John has been the most popular boys' name in the English-speaking world for over 800 years! 👑" },
+  jude:     { meaning:"Hebrew for 'praised' – the same root as Judah", famous:"Jude Law – dashing British actor known for Sherlock Holmes and The Holiday 🎬", place:"St. Jude's Hospital – the world-famous children's research hospital in Memphis 🏥", popularity:75, rank:"Top 60", fun:"The Beatles wrote one of the most famous songs ever – 'Hey Jude'! – in 1968! 🎵" },
+  julia:    { meaning:"Latin for 'youthful'", famous:"Julia Child – made French cooking famous in America 🍳", place:"Julia Creek, Australia – outback cattle country", popularity:78, rank:"Top 50", fun:"Julia Child didn't learn to cook until she was 34! It's never too late! 🥘" },
+  // K
+  kate:     { meaning:"Short for Katherine, Greek for 'pure'", famous:"Kate Winslet – Oscar-winning actress from Titanic 🚢", place:"Kate, Texas – a tiny town on the southern plains", popularity:60, rank:"Top 150", fun:"Kate Winslet won the Academy Award, Golden Globe, Emmy, and Grammy – a rare EGOT! 🏆" },
+  katie:    { meaning:"Short for Katherine, Greek for 'pure'", famous:"Katie Ledecky – most decorated female swimmer in Olympic history 🏊", place:"Katie, Alabama – peaceful countryside", popularity:62, rank:"Top 150", fun:"Katie Ledecky has won more Olympic gold medals in swimming than any other American woman! 🥇" },
+  ken:      { meaning:"Short for Kenneth, Scottish Gaelic for 'born of fire' 🔥", famous:"Ken Jennings – the greatest Jeopardy! champion of all time, winning 74 games in a row! 🎯", place:"Kenmare, County Kerry, Ireland – one of the most charming towns in all of Ireland 🌿", popularity:55, rank:"Classic", fun:"Ken Jennings won $2.5 million on Jeopardy! in 2004 – the longest winning streak ever! 🎯" },
+  kenneth:  { meaning:"Scottish Gaelic for 'born of fire' or 'handsome' 🔥", famous:"Kenneth Branagh – celebrated actor and director of Shakespeare and Harry Potter 🎭", place:"Kenneth, South Dakota – a small, friendly town on the northern plains", popularity:52, rank:"Classic", fun:"Kenneth Branagh directed both Shakespeare's Hamlet AND a Harry Potter film – that's incredible range! 🎭" },
+  liam:     { meaning:"Irish short form of William, 'strong-willed warrior'", famous:"Liam Neeson – action movie star and voice of Aslan the lion 🦁", place:"Liam, as in the rolling hills of County Roscommon, Ireland ☘️", popularity:98, rank:"#1 in the USA!", fun:"Liam has been the most popular boy's name in the United States since 2017! 🥇" },
+  lily:     { meaning:"Latin for the lily flower – symbol of purity 🌸", famous:"Lily James – played Cinderella in the 2015 Disney movie! 👑", place:"Lily Lake, Colorado – a gorgeous alpine lake in Rocky Mountain National Park 🏔️", popularity:87, rank:"Top 15", fun:"The lily is mentioned over 15 times in the Bible – it's truly ancient! 📖" },
+  // L
+  lincoln:  { meaning:"English for 'lake colony'", famous:"Abraham Lincoln – 16th President & the Great Emancipator 🎩", place:"Lincoln, Nebraska – home of the University of Nebraska Cornhuskers! 🌽", popularity:80, rank:"Top 40", fun:"Abraham Lincoln was the tallest US President at 6 feet 4 inches! 🎩" },
+  logan:    { meaning:"Scottish Gaelic for 'little hollow'", famous:"Logan Paul – YouTube superstar and boxer 🥊", place:"Logan, Utah – home of Utah State University in Cache Valley", popularity:85, rank:"Top 20", fun:"Logan is also the real name of the superhero Wolverine! 🐺" },
+  lucas:    { meaning:"Latin for 'light'", famous:"George Lucas – creator of Star Wars! ⭐🚀", place:"Lucas, Kansas – known as the 'Grassroots Art Capital' of Kansas 🎨", popularity:87, rank:"Top 10", fun:"George Lucas created both Star Wars AND Indiana Jones – two of the most popular franchises ever! 🎬" },
+  lucy:     { meaning:"Latin for 'light'", famous:"Lucy Liu – actress, director, and artist 🎨", place:"Lucy, Lake in Minnesota – beautiful north woods", popularity:85, rank:"Top 25", fun:"'Lucy' is also the name of a famous 3.2-million-year-old fossil that changed how we understand human evolution! 🦴" },
+  lindy:    { meaning:"Short for Linda or Melinda, meaning 'pretty' or 'gentle'", famous:"Lindy Hop – the joyful swing dance named after Charles Lindbergh's 1927 transatlantic flight ✈️", place:"Lindy, a beautiful stretch of the Appalachian Trail in North Carolina 🌿", popularity:45, rank:"Rare & Charming", fun:"The Lindy Hop dance was born in Harlem, New York in the 1920s and swept the whole world! 💃" },
+  luke:     { meaning:"Greek for 'light-giving'", famous:"Luke Skywalker – the most famous Jedi ever! ⚔️✨", place:"Luke, Arizona – home of Luke Air Force Base, the fighter pilot training center", popularity:81, rank:"Top 30", fun:"'Luke, I am your father' – one of the most famous movie lines EVER! 🎬" },
+  // M
+  madison:  { meaning:"Old English for 'son of Maud' (but now mostly a girl's name!)", famous:"Madison Cawthorn – the youngest person ever elected to Congress", place:"Madison, Wisconsin – capital city on an isthmus between two lakes 🌊", popularity:82, rank:"Top 30", fun:"Madison Square Garden in New York City is named after President James Madison! 🏟️" },
+  mason:    { meaning:"Old French for 'stone worker'", famous:"Mason Ramsey – the viral Walmart yodeling kid! 🎤", place:"Mason City, Iowa – birthplace of the musical 'The Music Man' 🎶", popularity:84, rank:"Top 20", fun:"Mason Dixon was the name of the famous surveyor who drew the Mason-Dixon Line in 1767! 📏" },
+  matthew:  { meaning:"Hebrew for 'gift of God'", famous:"Matthew McConaughey – Oscar-winning actor & Texas governor hopeful", place:"Matthew Town, Bahamas – the southernmost settlement in the Bahamas 🌴", popularity:78, rank:"Top 40", fun:"Matthew McConaughey always says 'alright alright alright' – it became his catchphrase! 😎" },
+  maya:     { meaning:"Sanskrit for 'illusion' or Hebrew for 'water'", famous:"Maya Angelou – poet, author, civil rights activist 📝", place:"Maya Riviera, Mexico – stunning Caribbean coastline 🌊", popularity:88, rank:"Top 15", fun:"Maya Angelou spoke 6 languages and memorized poetry in all of them! 📚" },
+  mia:      { meaning:"Scandinavian form of Maria, 'beloved'", famous:"Mia Hamm – greatest female soccer player in US history ⚽", place:"Mia, an ancient region in North Africa", popularity:91, rank:"Top 10", fun:"Mia Hamm won two Olympic gold medals and two FIFA Women's World Cups! ⚽🏆" },
+  michael:  { meaning:"Hebrew for 'who is like God?'", famous:"Michael Jordan – the greatest basketball player of all time 🏀", place:"Michaelmas Cay, Australia – a tiny coral island on the Great Barrier Reef 🐠", popularity:84, rank:"Top 20", fun:"Michael Jordan was cut from his high school basketball team – and look what happened! 🏀" },
+  mary:     { meaning:"Hebrew for 'beloved' or 'wished-for child' 💛", famous:"Mary Shelley – author of Frankenstein, the world's first science fiction novel! 👻", place:"Maryland, USA – one of the original 13 colonies, named after Queen Mary ⚓", popularity:76, rank:"Timeless Classic", fun:"Mary Shelley wrote Frankenstein when she was just 18 years old during a stormy night! ⛈️" },
+  mila:     { meaning:"Slavic for 'gracious', 'dear', or 'beloved' 💛", famous:"Mila Kunis – actress in That '70s Show and Black Swan 🎬", place:"Mila, a beautiful lake in Croatia surrounded by ancient stone villages 🌊", popularity:84, rank:"Top 25", fun:"Mila Kunis moved to the USA from Ukraine when she was only 7 years old! 🌍" },
+  molly:    { meaning:"Irish diminutive of Mary, meaning 'beloved' 💛", famous:"Molly Ringwald – iconic actress of The Breakfast Club and 1980s teen films 🎬", place:"Molly Brown House, Denver, Colorado – home of the 'Unsinkable Molly Brown' who survived the Titanic! 🚢", popularity:75, rank:"Top 60", fun:"The 'Unsinkable' Molly Brown survived the Titanic and helped rescue other passengers! 🚢💪" },
+  // N
+  natalie:  { meaning:"Latin for 'born on Christmas Day'", famous:"Natalie Portman – Harvard graduate and Oscar-winning actress", place:"Natalie Lake, Canada", popularity:78, rank:"Top 50", fun:"Natalie Portman graduated from Harvard with a degree in psychology WHILE making Star Wars! 🎓" },
+  nathan:   { meaning:"Hebrew for 'He gave'", famous:"Nathan Hale – American patriot and spy during the Revolution 🇺🇸", place:"Nathan Phillips Square, Toronto – the heart of Canada's biggest city!", popularity:74, rank:"Top 60", fun:"Nathan Hale's last famous words were 'I only regret that I have but one life to lose for my country!' 🇺🇸" },
+  noah:     { meaning:"Hebrew for 'rest' or 'comfort'", famous:"Noah Schnapp – played Will Byers in Stranger Things!", place:"Noah's Ark Waterpark, Wisconsin – the largest waterpark in America! 🎢💦", popularity:95, rank:"Top 3", fun:"Noah has been the #1 boys name in America for many years – it's SUPER popular! 🥇" },
+  nora:     { meaning:"Irish/Arabic for 'honor'", famous:"Nora Ephron – legendary screenwriter of 'When Harry Met Sally'", place:"Nora Springs, Iowa – a picturesque small town", popularity:82, rank:"Top 30", fun:"Nora has been rising in popularity every year since 2009! 📈" },
+  noreen:   { meaning:"Irish diminutive of Nora, meaning 'honor' and 'light' ☀️", famous:"Noreen – a beloved Irish name, warm, strong, and full of character ☘️", place:"Noreen is a name heard in every county of Ireland, especially in Munster ☘️", popularity:32, rank:"Classic Irish", fun:"Noreen is a uniquely Irish name – you'll almost only find it in Ireland and the Irish diaspora! ☘️" },
+  // O
+  oliver:   { meaning:"Latin for 'olive tree' – symbol of peace 🕊️", famous:"Oliver Twist – the beloved Charles Dickens character 📚", place:"Oliver, British Columbia, Canada – the 'Wine Capital' of Canada! 🍷", popularity:89, rank:"Top 10", fun:"Oliver is the #1 most popular boys name in England and Wales! 🇬🇧" },
+  olivia:   { meaning:"Latin for 'olive tree' – symbol of peace 🕊️", famous:"Olivia Rodrigo – pop superstar who wrote 'drivers license' at 16! 🎵", place:"Olivia, Minnesota – the 'Corn Capital of the World' 🌽", popularity:98, rank:"#1 Girl Name!", fun:"Olivia has been the most popular girl's name in the USA for multiple years in a row! 🥇" },
+  // P
+  penelope: { meaning:"Greek, possibly 'weaver'", famous:"Penelope Cruz – Oscar-winning Spanish actress 🎭", place:"Penelope, Texas – a charming small town", popularity:83, rank:"Top 25", fun:"In Greek mythology, Penelope waited 20 years for her husband Odysseus to return from his adventures! ⚓" },
+  peter:    { meaning:"Greek for 'rock' or 'stone'", famous:"Peter Parker – the Amazing Spider-Man! 🕷️", place:"Saint Petersburg, Russia – once the capital of the Russian Empire 🏰", popularity:55, rank:"Classic", fun:"There have been 2 Popes, multiple saints, and even a famous rabbit named Peter! 🐇" },
+  // R
+  riley:    { meaning:"Irish for 'courageous'", famous:"Riley Freeman – main character of the Boondocks cartoon", place:"Riley, Kansas – a small town with a big community spirit", popularity:82, rank:"Top 30", fun:"Riley is one of the few names that is popular for BOTH boys and girls! ⚖️" },
+  robert:   { meaning:"Old German for 'bright fame'", famous:"Robert Frost – America's most beloved poet 🍂", place:"Roberts, Wisconsin – a charming village near the Minnesota border", popularity:68, rank:"Top 100", fun:"Robert Frost's poem 'The Road Not Taken' is the most read poem in American history! 📝" },
+  ruby:     { meaning:"Latin for the red gemstone 💎", famous:"Ruby Bridges – first Black child to integrate a white Southern school in 1960", place:"Ruby Mountains, Nevada – one of America's most beautiful hidden mountain ranges 🏔️", popularity:82, rank:"Top 30", fun:"Ruby Bridges was only 6 years old when she changed American history! 💪✊" },
+  ryan:     { meaning:"Irish for 'little king'", famous:"Ryan Reynolds – Deadpool and Canadian comedy legend 😄", place:"Ryan, Oklahoma – sits in the heart of cattle country", popularity:73, rank:"Top 75", fun:"Ryan Reynolds owns Aviation Gin and Wrexham Football Club – a very busy little king! 👑" },
+  radon:    { meaning:"Named after radium – Radon is element number 86 on the periodic table! ⚗️", famous:"Radon – the noble gas discovered by Friedrich Ernst Dorn in 1900 🔬", place:"Radon Springs, Georgia – named after natural radon-infused spring waters 💧", popularity:20, rank:"One of a Kind!", fun:"Radon is completely colorless, odorless, and tasteless – you would never know it was there! 🔬" },
+  rosaline: { meaning:"Old German for 'gentle horse' or Latin for 'pretty rose' 🌹", famous:"Rosaline – Romeo's first love in Shakespeare's Romeo and Juliet! 🎭", place:"Rosaline Beach – a beautiful stretch of Pacific coastline 🌊", popularity:45, rank:"Rare & Elegant", fun:"In Romeo and Juliet, Romeo completely forgot about Rosaline the moment he saw Juliet! 🎭" },
+  ruth:     { meaning:"Hebrew for 'companion' or 'vision of beauty'", famous:"Ruth Bader Ginsburg – legendary Supreme Court Justice known as 'RBG' ⚖️", place:"Ruth, South Dakota – a friendly small town on the Great Plains", popularity:60, rank:"Classic", fun:"Ruth Bader Ginsburg was only the second woman ever appointed to the US Supreme Court! ⚖️" },
+  // S
+  sam:      { meaning:"Short for Samuel or Samantha, Hebrew for 'heard by God'", famous:"Sam Neill – played Dr. Grant in Jurassic Park! 🦕", place:"Sam Houston National Forest, Texas – named after the first President of Texas!", popularity:65, rank:"Top 150", fun:"Sam Houston is the only American to be governor of TWO different states! 🎩" },
+  samuel:   { meaning:"Hebrew for 'heard by God' or 'name of God'", famous:"Samuel Morse – inventor of Morse code and the telegraph ·-··", place:"Samuels, Idaho – gateway to the beautiful Cascade Mountains", popularity:78, rank:"Top 30", fun:"The very first telegraph message Samuel Morse sent was 'What hath God wrought!' in 1844 ·-··" },
+  sarah:    { meaning:"Hebrew for 'princess'", famous:"Sarah Jessica Parker – Carrie Bradshaw in Sex and the City", place:"Sara, a river in Chad, Africa – one of the most important rivers on the continent", popularity:72, rank:"Top 75", fun:"Sarah is one of the most common women's names in the entire world! 🌍" },
+  scarlett: { meaning:"Old French for the color scarlet (bright red) 🔴", famous:"Scarlett Johansson – plays Black Widow in the Marvel Universe! 🕷️", place:"Scarlett, County Cork, Ireland – rugged Atlantic coastline", popularity:85, rank:"Top 20", fun:"Scarlett Johansson is the highest-grossing actress in film history! 💥" },
+  sebastian:{ meaning:"Greek for 'venerable' or 'revered'", famous:"Sebastian Vettel – 4-time Formula One World Champion 🏎️", place:"San Sebastián, Spain – one of the best food cities in the world! 🍽️", popularity:80, rank:"Top 35", fun:"San Sebastián has more Michelin-star restaurants per square mile than almost anywhere on Earth! 🍽️" },
+  sophia:   { meaning:"Greek for 'wisdom'", famous:"Sofia Vergara – most watched TV actress for a record 7 years!", place:"Sofia, Bulgaria – one of Europe's oldest capital cities 🏛️", popularity:94, rank:"Top 5", fun:"Sofia, Bulgaria is over 7,000 years old – one of the oldest cities in the world! 🏛️" },
+  sophie:   { meaning:"French form of Sophia, Greek for 'wisdom' 📚", famous:"Sophie, Duchess of Edinburgh – beloved member of the British Royal Family 👑", place:"Sophie's World – the famous Norwegian philosophy novel set in Bergen, Norway 📖", popularity:85, rank:"Top 25", fun:"'Sophie's World' by Jostein Gaarder has sold over 50 million copies in 60 languages! 📚" },
+  stephen:  { meaning:"Greek for 'crown' or 'wreath' 👑", famous:"Stephen Hawking – the most brilliant theoretical physicist of our time 🔭", place:"Stephen, Saskatchewan, Canada – a quiet prairie town on the Canadian plains", popularity:65, rank:"Classic", fun:"Stephen Hawking wrote 'A Brief History of Time' which sold over 25 million copies! 📚" },
+  steve:    { meaning:"Short for Stephen, Greek for 'crown' 👑", famous:"Steve Jobs – co-founder of Apple, changed how the whole world uses computers! 💻", place:"Stevenson, Washington – a beautiful town on the Columbia River Gorge 🌊", popularity:55, rank:"Classic", fun:"Steve Jobs started Apple in his parents' garage in California – now it's worth $3 trillion! 🍎" },
+  // T
+  thomas:   { meaning:"Aramaic for 'twin'", famous:"Thomas Edison – inventor of the light bulb and phonograph 💡", place:"Thomas, West Virginia – a hip arts town in the Allegheny Mountains", popularity:76, rank:"Top 50", fun:"Thomas Edison held 1,093 patents – more than almost anyone in history! 💡" },
+  taylor:   { meaning:"Old English for 'tailor' or 'one who cuts cloth' ✂️", famous:"Taylor Swift – the best-selling music artist and record-breaker of our generation! 🎵", place:"Taylor, Texas – a vibrant small city known for its Czech heritage and amazing BBQ 🍖", popularity:85, rank:"Top 20", fun:"Taylor Swift has broken more music records than almost any artist in history – truly amazing! 🎵" },
+  tony:     { meaning:"Short for Anthony, Latin for 'priceless one' 💎", famous:"Tony Hawk – the world's most famous skateboarder, first to land a 900! 🛹", place:"Tony, Wisconsin – a small community surrounded by beautiful Wisconsin forests 🌲", popularity:55, rank:"Classic", fun:"Tony Hawk landed the first ever 900° spin (2½ rotations!) on a skateboard in 1999! 🛹" },
+  // V
+  violet:   { meaning:"Latin for the purple flower 💜", famous:"Violet Beauregarde – the gum-chewing girl in Charlie and the Chocolate Factory! 🫐", place:"Violet, Louisiana – a colorful town near New Orleans", popularity:80, rank:"Top 40", fun:"Violet is a color AND a flower AND a name – triple threat! 💜🌸" },
+  // W
+  william:  { meaning:"Old German for 'resolute protector'", famous:"William Shakespeare – the greatest writer in the English language 📜", place:"Williamsburg, Virginia – a perfectly preserved colonial town! 🏛️", popularity:87, rank:"Top 5", fun:"Shakespeare invented over 1,700 words we still use today, including 'bedroom', 'lonely', and 'eyeball'! 📖" },
+  // Z
+  zoe:      { meaning:"Greek for 'life'", famous:"Zoe Saldaña – played in Avatar, Guardians of the Galaxy, AND Star Trek! 🚀", place:"Zoe, a tiny island in the Philippines 🌊", popularity:82, rank:"Top 35", fun:"Zoe Saldaña is the only actress to appear in THREE of the top 5 highest-grossing films of all time! 🎬" },
+};
+
+// ── Helper: normalize input ───────────────────────────────────────────────────
+function normalize(name) {
+  return name.trim().toLowerCase();
+}
+
+// ── Popularity bar width ──────────────────────────────────────────────────────
+function popularityLabel(score) {
+  if (score >= 95) return "Extremely popular 🔥🔥🔥";
+  if (score >= 85) return "Very popular 🔥🔥";
+  if (score >= 70) return "Quite popular 🔥";
+  if (score >= 55) return "Moderately popular 👍";
+  return "Classic and timeless ⭐";
+}
+
+// ── Main function ─────────────────────────────────────────────────────────────
+function exploreName() {
+  const raw   = document.getElementById('nameInput').value;
+  const key   = normalize(raw);
+  const display = raw.trim().charAt(0).toUpperCase() + raw.trim().slice(1).toLowerCase();
+  const results = document.getElementById('results');
+
+  results.style.display = 'block';
+
+  const data = nameData[key];
+
+  if (!data) {
+    results.innerHTML = `
+      <div class="not-found">
+        <div class="big">🤔</div>
+        <strong>Hmm, we don't have info for "${display}" yet!</strong><br/><br/>
+        We're always adding more names. Try a different spelling,<br/>
+        or ask a grown-up to help add "${display}" to our collection!
+      </div>`;
+    return;
+  }
+
+  results.innerHTML = `
+    <div class="name-banner">
+      <h2>✨ ${display} ✨</h2>
+      <div class="meaning">${data.meaning}</div>
+    </div>
+    <div class="cards">
+      <div class="card famous">
+        <div class="icon">⭐</div>
+        <div class="label">Famous Person</div>
+        <div class="value">${data.famous}</div>
+      </div>
+      <div class="card place">
+        <div class="icon">📍</div>
+        <div class="label">Famous Place</div>
+        <div class="value">${data.place}</div>
+      </div>
+      <div class="card popular">
+        <div class="icon">📊</div>
+        <div class="label">How Popular?</div>
+        <div class="value">${data.rank}</div>
+        <div class="detail">${popularityLabel(data.popularity)}</div>
+        <div class="popularity-bar">
+          <div class="popularity-fill" id="popFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="card fun">
+        <div class="icon">🎉</div>
+        <div class="label">Fun Fact</div>
+        <div class="value" style="font-weight:600">${data.fun}</div>
+      </div>
+    </div>`;
+
+  // animate the bar after render
+  setTimeout(() => {
+    const fill = document.getElementById('popFill');
+    if (fill) fill.style.width = data.popularity + '%';
+  }, 50);
+}
+
+// Allow pressing Enter
+document.getElementById('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') exploreName();
+});
+</script>
+</body>
+</html>
